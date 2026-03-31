@@ -1,15 +1,24 @@
 import { chromium, Browser } from 'playwright';
 import targets from './targets';
+import dotenv from 'dotenv';
 
+dotenv.config();
 interface ProductInfo {
     price: string;
     stockStatus: string;
     name: string;
 }
-
+const isDocker = process.env.IS_DOCKER === 'true';
 // Optimized function to reuse browser instances
 async function getProductData(url: string, selectors: any): Promise<ProductInfo> {
-    const browser = await chromium.launch({ headless: true });
+    const browser = await chromium.launch({
+        headless: true, args: isDocker ? [
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage',
+            '--disable-gpu'
+        ] : []
+    },);
     const page = await browser.newPage();
 
     try {

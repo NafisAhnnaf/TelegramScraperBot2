@@ -3,7 +3,8 @@ FROM node:22-slim
 
 # 2. Set the working directory
 WORKDIR /app
-
+COPY package*.json ./
+RUN npm install
 # 3. Install system dependencies + Chromium
 # Note: I added 'npx playwright install chromium' BEFORE the clean up
 RUN apt-get update && apt-get install -y \
@@ -14,8 +15,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # 4. Copy package files and install Node dependencies
-COPY package*.json ./
-RUN npm install
+
 
 # 5. Copy your source code
 COPY . .
